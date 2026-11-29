@@ -109,8 +109,9 @@ The private subnets are those whose route table has a NAT gateway.
 `us-east-2b`, or the first private subnet if none is there.
 
 Fill in `proof.tfvars`: `vpc_id`, `subnet_id`, `availability_zone` (the
-subnet's), `public_key` (box A2), `provisioning_version` (the tag of
-`csis-sandbox-provisioning` merged for spec 001) and `cloudflow_version`
+subnet's), `public_key` (box A2), `provisioning_version`
+(`csis-sandbox-provisioning`'s newest tag: spec 001 used 0.0.3, and later
+proofs took the tag of their day, 0.0.4 to 0.0.10) and `cloudflow_version`
 (cloudflow's newest tag). Leave `compare_with_script = false` unless stage D
 is wanted.
 
