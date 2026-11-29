@@ -17,6 +17,14 @@ used `init_template.tpl`, which runs `setup-instance.sh`. The script:
 2. clones cloudflow from its own repository, at the tag Terraform names,
    into `/save/ec2-user/cloudflow`, and links the old checkout's path,
    `/save/ec2-user/Cloud-Sandbox/cloudflow`, to it;
+   then, when the deployment names one (`configs_repo`, Cloud-Sandbox's
+   spec 008), clones **the site's own descriptions**, a private repository
+   such as `csis-sandbox-configs`, at its tag into
+   `/save/ec2-user/sandbox-configs`, with a **read-only deploy key** the
+   operator keeps only in a Secrets Manager secret of its own
+   (`configs_secret_arn`; `csis-sandbox-terraform`'s `DEPLOYMENT.md`, step
+   11), and links its `job.configs` and `cluster.configs` where the run
+   guides' paths land; without the key, they are not on the node;
 3. installs Ansible and runs `ansible-pull`, which fetches this project at
    the tag Terraform names and applies [site.yml](site.yml) to the node
    itself;
