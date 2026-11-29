@@ -55,6 +55,13 @@ ansible-pull --url <this repository> --checkout <version> \
 runs on. `site.yml` needs nothing but the `ansible-core` package that
 RHEL 10 ships.
 
+This repository is public, so the first boot clones it with no credential. A
+site's private copy of it needs one: a read-only deploy key or a fine-grained
+token, kept only in a Secrets Manager secret the operator makes, named to
+Terraform by `provisioning_access` and `provisioning_secret_arn`
+(`csis-sandbox-terraform`'s `DEPLOYMENT.md`, step 10). Without it, the first
+boot stops before it applies anything.
+
 **Later, on the head node.** Logged in to the head node:
 
 ```sh

@@ -26,7 +26,15 @@ used `init_template.tpl`, which runs `setup-instance.sh`. The script:
    turns the node's root volume into the machine image the compute nodes
    boot from.
 
-Both repositories are public and are cloned with no credential. Any step
+This project's repository and cloudflow's are public and are cloned with no
+credential. **A site that applies a private copy of the playbooks needs a
+credential for it**: a read-only deploy key or a fine-grained token, which the
+operator makes and keeps only in a Secrets Manager secret of its own, named to
+Terraform (`provisioning_access` and `provisioning_secret_arn`;
+`csis-sandbox-terraform`'s `DEPLOYMENT.md`, step 10, Cloud-Sandbox's spec
+007). The script then reads it into memory, uses it for the playbooks' clone
+and `ansible-pull`, and removes it before cloudflow is installed and the image
+is made; without it, the script stops before it applies anything. Any step
 that fails stops the script, with a line saying which in `~/setup.log`,
 before an image is made.
 
