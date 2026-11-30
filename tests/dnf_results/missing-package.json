@@ -1,0 +1,10 @@
+{
+  "failed": true,
+  "changed": false,
+  "msg": "Failed to install some of the specified packages",
+  "failures": [
+    "No package csis-no-such-package available."
+  ],
+  "results": [],
+  "rc": 1
+}

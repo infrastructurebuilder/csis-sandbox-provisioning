@@ -14,10 +14,15 @@
   ansible.builtin.include_tasks: check.yml
 
 # Replaces install_conda_jupyterhub.sh L4
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install nginx
   ansible.builtin.dnf:
     name: nginx
     state: present
+  register: jupyterhub_nginx_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: jupyterhub_nginx_install is succeeded or not (jupyterhub_nginx_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces install_conda_jupyterhub.sh L5
 - name: Configure nginx as the hub's TLS front

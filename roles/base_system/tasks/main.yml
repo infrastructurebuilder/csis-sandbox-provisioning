@@ -52,20 +52,30 @@
 # Replaces funcs-setup-instance.sh L40
 # The update may install a new kernel. The script does not reboot, and neither
 # does this; the efa_driver role says so when the kernels differ.
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Update every installed package
   ansible.builtin.dnf:
     name: "*"
     state: latest  # noqa: package-latest
     update_cache: true
+  register: base_system_update_all
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_update_all is succeeded or not (base_system_update_all | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L48
 # dnf on the command line does not check the signature of a package given by
 # URL, so the script's install is unchecked too.
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Add the EPEL repository
   ansible.builtin.dnf:
     name: "{{ base_system_epel_release_url }}"
     state: present
     disable_gpg_check: true
+  register: base_system_epel_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_epel_install is succeeded or not (base_system_epel_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L49
 - name: See which repositories are enabled
@@ -82,17 +92,27 @@
   changed_when: true
 
 # Replaces funcs-setup-instance.sh L50
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install the Red Hat update client for AWS
   ansible.builtin.dnf:
     name: rh-amazon-rhui-client
     state: present
   when: base_system_rhui_client | bool
+  register: base_system_rhui_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_rhui_install is succeeded or not (base_system_rhui_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L52-L78
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install the base packages
   ansible.builtin.dnf:
     name: "{{ base_system_packages }}"
     state: present
+  register: base_system_base_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_base_install is succeeded or not (base_system_base_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L79
 - name: Install the tmux settings for the login user
@@ -104,10 +124,15 @@
     mode: "0644"
 
 # Replaces funcs-setup-instance.sh L84-L86
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install Python development files, pip and jq
   ansible.builtin.dnf:
     name: "{{ base_system_python_packages }}"
     state: present
+  register: base_system_python_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_python_install is succeeded or not (base_system_python_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L88
 # The script's own comment records that this command fails; the script carries
@@ -129,11 +154,16 @@
   changed_when: "'Successfully installed' in base_system_boto3.stdout"
 
 # Replaces funcs-setup-instance.sh L93
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install the AWS Systems Manager agent
   ansible.builtin.dnf:
     name: "{{ base_system_ssm_agent_url }}"
     state: present
     disable_gpg_check: true
+  register: base_system_ssm_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_ssm_install is succeeded or not (base_system_ssm_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L112-L115
 # The script tests for any aws on the PATH; this tests for the one the
@@ -196,10 +226,15 @@
         mode: "0755"
 
 # Replaces funcs-setup-instance.sh L134
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install environment modules
   ansible.builtin.dnf:
     name: environment-modules
     state: present
+  register: base_system_modules_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: base_system_modules_install is succeeded or not (base_system_modules_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L136
 - name: See which implementation provides the module command

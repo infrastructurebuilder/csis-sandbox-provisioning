@@ -356,6 +356,89 @@ case " $plays " in
         ;;
 esac
 
+# Spec 001: a package task that loses its downloads to another dnf tries again.
+# tests/container/dnf-retry.yml has one package task with the retry exactly as
+# every package task of the roles has it. The test's dnf plugin
+# (tests/container/dnf_retry_plugin.py), when armed, deletes the packages a
+# task has just downloaded, before dnf reads them again, as the account's
+# "dnf clean all" did on 2026-11-27: the task's first attempt must fail as the
+# node's did and its second succeed, ten times out of ten (SC-001). Then dnf's
+# lock is held by a live process, which dnf must wait out; then a package that
+# does not exist must fail on its first attempt, within 3 minutes (SC-003).
+# The package is dos2unix, from AlmaLinux's BaseOS, which neither the image
+# nor the roles install; each run removes it first, with the plugin off.
+# sandbox_dnf_delay is 5 seconds here, only to keep the ten runs short.
+case " $plays " in
+    *" site "*)
+        echo "== a package task that loses its downloads (spec 001)"
+        retry_package=dos2unix
+        marker=/var/tmp/csis-take-downloads.done
+        dnf_retry() {
+            # shellcheck disable=SC2016 # $@ is expanded by the shell in the container
+            in_container bash -c 'cd /opt/sandbox-provisioning && ANSIBLE_CONFIG=/opt/sandbox-provisioning/ansible.cfg exec ansible-playbook --inventory inventories/local/hosts.yml "$@" tests/container/dnf-retry.yml' _ "$@"
+        }
+        attempts() { grep -oE 'attempts=[0-9]+' "$1" | tail -1 | cut -d= -f2; }
+        remove_package() { in_container dnf -y -q --disableplugin=csis_take_downloads remove "$retry_package" >/dev/null 2>&1 || true; }
+        plugins=$(in_container python3 -c 'import dnf, os; print(os.path.join(os.path.dirname(os.path.dirname(dnf.__file__)), "dnf-plugins"))')
+        docker cp "$unit/tests/container/dnf_retry_plugin.py" "$container:$plugins/csis_take_downloads.py" >/dev/null
+        docker cp "$unit/tests/container/dnf_retry_plugin.conf" "$container:/etc/dnf/plugins/csis_take_downloads.conf" >/dev/null
+        for run in $(seq 1 10); do
+            remove_package
+            in_container bash -c "echo armed > $marker"
+            if ! dnf_retry --extra-vars "{\"dnf_retry_package\": \"$retry_package\", \"sandbox_dnf_delay\": 5, \"sandbox_dnf_retries\": 0}" \
+                >"$logs/dnf-retry.$run.log" 2>&1; then
+                tail -30 "$logs/dnf-retry.$run.log"
+                echo "FAILED: run $run of the package task did not succeed; full log in $logs/dnf-retry.$run.log"
+                exit 1
+            fi
+            if [ "$(attempts "$logs/dnf-retry.$run.log")" != 2 ] || ! grep -q 'FAILED - RETRYING' "$logs/dnf-retry.$run.log" ||
+                ! in_container rpm -q "$retry_package" >/dev/null; then
+                tail -30 "$logs/dnf-retry.$run.log"
+                echo "FAILED: run $run: want attempts=2, a retry shown and $retry_package installed"
+                exit 1
+            fi
+            # The plugin writes what it deleted into its marker: the first
+            # attempt lost its downloads. (Ansible does not print a retried
+            # attempt's error; the run with retries off, spec 001's T008, showed
+            # it to be the node's FileNotFoundError.)
+            in_container grep -q '^/var/cache/dnf/' "$marker" ||
+                { echo "FAILED: run $run: the plugin took no downloads away"; exit 1; }
+        done
+        echo "   the downloads taken away: 10 runs of 10 succeeded on attempt 2"
+        # Off again: the plugin is not removed (the container is thrown away),
+        # only turned off, and its marker left disarmed.
+        in_container bash -c "printf '[main]\nenabled=0\n' > /etc/dnf/plugins/csis_take_downloads.conf && echo off > $marker"
+        # The lock: a live process named in dnf's metadata lock file. dnf
+        # waits for it (research R3) and takes the lock once it has gone.
+        remove_package
+        in_container bash -c 'sleep 20 >/dev/null 2>&1 & echo $! > /var/cache/dnf/metadata_lock.pid'
+        start=$(date +%s)
+        if ! dnf_retry --extra-vars "{\"dnf_retry_package\": \"$retry_package\"}" >"$logs/dnf-retry.lock.log" 2>&1; then
+            tail -30 "$logs/dnf-retry.lock.log"
+            echo "FAILED: the package task did not succeed after the lock was let go"
+            exit 1
+        fi
+        waited=$(( $(date +%s) - start ))
+        [ "$(attempts "$logs/dnf-retry.lock.log")" = 1 ] && [ "$waited" -ge 15 ] ||
+            { echo "FAILED: with the lock held, want attempts=1 after waiting (waited ${waited}s)"; exit 1; }
+        echo "   the lock held by another process: waited ${waited}s, then succeeded on attempt 1"
+        # A package no repository has: not retried, dnf's message, at once.
+        start=$(date +%s)
+        if dnf_retry --extra-vars '{"dnf_retry_package": "csis-no-such-package"}' >"$logs/dnf-retry.missing.log" 2>&1; then
+            echo "FAILED: a package that does not exist was installed"
+            exit 1
+        fi
+        took=$(( $(date +%s) - start ))
+        if grep -q 'FAILED - RETRYING' "$logs/dnf-retry.missing.log" || ! grep -q 'csis-no-such-package' "$logs/dnf-retry.missing.log" ||
+            [ "$took" -gt 180 ]; then
+            tail -20 "$logs/dnf-retry.missing.log"
+            echo "FAILED: a missing package must fail on its first attempt, naming it, within 180s (took ${took}s)"
+            exit 1
+        fi
+        echo "   a package that does not exist: failed on its first attempt, naming it, in ${took}s"
+        ;;
+esac
+
 # Cloud-Sandbox's spec 004: ufs-stack.yml, after site.yml, with
 # ufs_stack_install false: spack-stack cloned at its commit (about 40 minutes,
 # mostly its submodules), its environment created and concretized with the

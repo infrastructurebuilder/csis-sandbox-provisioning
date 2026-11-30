@@ -33,6 +33,7 @@
     mode: "0644"
 
 # Replaces funcs-setup-instance.sh L1073-L1074
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install the Lustre client
   ansible.builtin.dnf:
     name:
@@ -40,3 +41,7 @@
       - lustre-client
     state: present
     update_cache: true
+  register: fsx_lustre_client_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: fsx_lustre_client_install is succeeded or not (fsx_lustre_client_install | to_json is search(sandbox_dnf_retry_on))

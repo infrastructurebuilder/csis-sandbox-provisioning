@@ -1,0 +1,8 @@
+{
+  "failed": true,
+  "changed": false,
+  "msg": "Depsolve Error occurred: \n Problem: conflicting requests\n  - nothing provides libfoo.so.1()(64bit) needed by bar-1.0-1.el10.x86_64",
+  "failures": [],
+  "results": [],
+  "rc": 1
+}

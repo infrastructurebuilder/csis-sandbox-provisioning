@@ -2,12 +2,17 @@
 # install_efa_driver: the kernel driver for the Elastic Fabric Adapter.
 
 # Replaces funcs-setup-instance.sh L513-L514
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install what the driver build needs
   ansible.builtin.dnf:
     name:
       - kernel-devel
       - kernel-modules-extra
     state: present
+  register: efa_driver_build_deps_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: efa_driver_build_deps_install is succeeded or not (efa_driver_build_deps_install | to_json is search(sandbox_dnf_retry_on))
 
 # New: the script updates every package and then builds this driver without a
 # reboot. If the update brought a new kernel, the driver is built for a kernel
@@ -66,12 +71,17 @@
         remote_src: true
 
     # Replaces funcs-setup-instance.sh L538 L549-L551
+    # New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001); AWS's installer installs with dnf
     - name: Install the driver without AWS's libfabric and Open MPI
       ansible.builtin.command:
         cmd: ./efa_installer.sh -y --minimal
         chdir: "{{ efa_driver_workdir }}/aws-efa-installer"
       when: efa_driver_minimal | bool
       changed_when: true
+      register: efa_driver_minimal_install
+      retries: "{{ sandbox_dnf_retries }}"
+      delay: "{{ sandbox_dnf_delay }}"
+      until: efa_driver_minimal_install is succeeded or not (efa_driver_minimal_install | to_json is search(sandbox_dnf_retry_on))
 
     # Replaces funcs-setup-instance.sh L554-L555
     - name: Find the AWS libfabric package that ships with the installer
@@ -82,20 +92,30 @@
       when: efa_driver_minimal | bool
 
     # Replaces funcs-setup-instance.sh L556
+    # New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
     - name: Install the AWS libfabric package
       ansible.builtin.dnf:
         name: "{{ efa_driver_libfabric.files | map(attribute='path') | list }}"
         state: present
         disable_gpg_check: true
       when: efa_driver_minimal | bool
+      register: efa_driver_libfabric_rpm_install
+      retries: "{{ sandbox_dnf_retries }}"
+      delay: "{{ sandbox_dnf_delay }}"
+      until: efa_driver_libfabric_rpm_install is succeeded or not (efa_driver_libfabric_rpm_install | to_json is search(sandbox_dnf_retry_on))
 
     # Replaces funcs-setup-instance.sh L538 L542-L544
+    # New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001); AWS's installer installs with dnf
     - name: Install the driver with AWS's libfabric and Open MPI
       ansible.builtin.command:
         cmd: ./efa_installer.sh -y
         chdir: "{{ efa_driver_workdir }}/aws-efa-installer"
       when: not (efa_driver_minimal | bool)
       changed_when: true
+      register: efa_driver_full_install
+      retries: "{{ sandbox_dnf_retries }}"
+      delay: "{{ sandbox_dnf_delay }}"
+      until: efa_driver_full_install is succeeded or not (efa_driver_full_install | to_json is search(sandbox_dnf_retry_on))
 
     # Replaces funcs-setup-instance.sh L547
     - name: Undo the PATH change the full install makes

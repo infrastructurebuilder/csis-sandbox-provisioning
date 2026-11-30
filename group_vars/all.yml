@@ -117,3 +117,30 @@ sandbox_load_intel_modules: |
   {% for module in sandbox_intel_modules %}
   module load {{ module }}
   {% endfor %}
+
+# ---------------------------------------------------------------------------
+# Package tasks: retried when another dnf takes their downloads (spec 001)
+# ---------------------------------------------------------------------------
+
+# New: the script runs each dnf install once, and a failure stops it or not as
+# "set -e" decides. Here every task that installs, updates or removes
+# packages through dnf (the roles' dnf tasks, ufs-stack.yml's, and the two
+# steps that run AWS's EFA installer, which installs with dnf) is retried when
+# an attempt failed because another dnf on the node interfered: its
+# downloaded packages vanished from /var/cache/dnf/, or the dnf module found
+# the lock held. That happened on 2026-11-27: the account's patch scan ran
+# "dnf clean all" a minute into a head node's first boot, while
+# base_system's update was installing what it had just downloaded.
+#
+# A task makes up to sandbox_dnf_retries + 1 attempts, sandbox_dnf_delay
+# seconds apart, and succeeds as soon as one does. A failure whose result does
+# not match sandbox_dnf_retry_on (a package no repository has, a repository
+# that is down, a bad signature, a dependency that cannot be solved) ends the
+# task at once, with dnf's message. The defaults outlast a scan like the one
+# seen (under a minute from the agent's registration to its "dnf clean all")
+# by about two minutes. A site may change all three; sandbox_dnf_retries: 0
+# turns retrying off. tests/test_dnf_retries.py holds every package task to
+# this form, and the pattern to the recorded failures in tests/dnf_results/.
+sandbox_dnf_retries: 4
+sandbox_dnf_delay: 30
+sandbox_dnf_retry_on: "No such file or directory: '/var/cache/dnf/|lockfile is held by another process"

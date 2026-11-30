@@ -11,16 +11,26 @@
     mode: "0644"
 
 # Replaces funcs-setup-instance.sh L902
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install the LLVM packages the script installs first
   ansible.builtin.dnf:
     name: "{{ intel_oneapi_llvm_packages }}"
     state: present
+  register: intel_oneapi_llvm_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: intel_oneapi_llvm_install is succeeded or not (intel_oneapi_llvm_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L904-L909
+# New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
 - name: Install the Intel compilers, MKL and MPI
   ansible.builtin.dnf:
     name: "{{ intel_oneapi_packages }}"
     state: present
+  register: intel_oneapi_install
+  retries: "{{ sandbox_dnf_retries }}"
+  delay: "{{ sandbox_dnf_delay }}"
+  until: intel_oneapi_install is succeeded or not (intel_oneapi_install | to_json is search(sandbox_dnf_retry_on))
 
 # Replaces funcs-setup-instance.sh L921-L922
 # The script regenerates the module files on every run. Here they are

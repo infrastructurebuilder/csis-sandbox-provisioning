@@ -1,0 +1,7 @@
+{
+  "failed": true,
+  "changed": false,
+  "msg": "Failed to download metadata for repo 'epel': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried",
+  "results": [],
+  "rc": 1
+}
