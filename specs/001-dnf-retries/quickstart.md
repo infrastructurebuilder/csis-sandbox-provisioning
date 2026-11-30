@@ -10,7 +10,7 @@ and, for SC-002, on the next head node. Each step says what to look for.
 - Docker running on your local machine, for `just full-test` (the container
   test takes about an hour and a half: it installs the real oneAPI and
   builds the Spack environment's concretization).
-- No AWS session is needed for steps 1 to 3.
+- No AWS session is needed for steps 1 to 3; step 4 needs one.
 
 ## 1. The fast checks
 
@@ -53,10 +53,11 @@ one changed task in each role (its `# New:` line), `DEPLOYMENT.md`'s
 "Following the installation" and `docs/LIVE-PROOF.md`'s box B2: each says
 what is retried, why, and how a retry looks in the log.
 
-## 4. On the next head node (SC-002)
+## 4. On a head node of this spec's own (SC-002)
 
-On the next head node any spec boots with this release (0.0.12 or later),
-following `docs/LIVE-PROOF.md` box B2:
+After the release, boot a head node at 0.0.12 by `docs/LIVE-PROOF.md`'s
+stages A and B (an AWS session first; each step on the operator's word),
+and check its first boot with box B2:
 
 - the recap shows `failed=0`;
 - the box's count of `FAILED - RETRYING` lines says whether the account's
@@ -64,4 +65,5 @@ following `docs/LIVE-PROOF.md` box B2:
   task and the attempts it took.
 
 A node with no retry still meets SC-002 (`failed=0`): the race is decided by
-timing, and steps 1 and 2 are what prove the retry itself.
+timing, and steps 1 and 2 are what prove the retry itself. Then remove the
+node by stage E, and check the network is as it was.

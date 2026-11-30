@@ -274,6 +274,6 @@ recorded:
 
 **Decision**: the change goes out as `csis-sandbox-provisioning` 0.0.12, on
 the operator's word, named in Cloud-Sandbox's `units.toml` (as 0.0.3 to
-0.0.11 were). SC-002, the next head node's first boot, is checked on the
-next head node any spec builds, and recorded then; see the plan's "For the
-operator".
+0.0.11 were). SC-002 is checked on a head node of this spec's own, booted
+at 0.0.12 after the release and removed after its first boot (the operator,
+2026-11-29; the spec's Clarifications).

@@ -49,7 +49,8 @@ apply and check mode as today); ansible-lint at its production profile
 **Performance Goals**: no change to a run with no interference; a run that
 meets the scan pays at most about two minutes of waiting per task
 
-**Constraints**: a real failure still fails on its first attempt and within
+**Constraints**: AWS only for SC-002's head node, in the `noaa` account's
+us-east-2, new resources only, removed after; a real failure still fails on its first attempt and within
 3 minutes (SC-003); the account's associations are not touched (FR-008); no
 task's behaviour changes but for the retry (principle I)
 
@@ -69,7 +70,7 @@ code and from ansible-core's source.
 | II. A repeat run changes nothing, and says so | `retries` changes neither what a task does nor how it reports a change. A run with no interference succeeds on the first attempt; the container's second apply and check mode keep proving it (FR-004). | Pass |
 | III. A site's values are variables | The bounds and the kinds are three variables a site may override, with no site value in a role (FR-003). | Pass |
 | S1. Acceptance tests run through the Justfile | Every new check is in `just test` or `just full-test`; none needs a new target unless ten container runs make the full test too slow (R5), in which case the target is added to the Justfile. | Pass |
-| S2. The operator decides | One question for the operator is below ("For the operator"), on what SC-002 waits for; it is settled before `/speckit-tasks`. Merge, push and the release 0.0.12 only on the operator's word. No secret involved. | Pass |
+| S2. The operator decides | The one question, what SC-002 waits for, was asked and answered on 2026-11-29 (a head node of its own) and recorded in the spec. Merge, push, the release 0.0.12 and every AWS step only on the operator's word. No secret involved. | Pass |
 | S3. A copied file | `exportit/sandbox-provisioning.map` says `owned`: the roles change here. | Pass |
 | S4. Nothing goes toward `ioos` | Nothing does. | Pass |
 | Development Workflow | A spec of this repository: the work is within it. The first-boot template's own dnf step is `csis-sandbox-terraform`'s, recorded as a finding in Cloud-Sandbox's `REMINDERS.md`, not changed. | Pass |
@@ -139,7 +140,10 @@ beside `converge.sh`, which copies them in, as its other cases do.
 5. On the operator's word: merge, version 0.0.12, tag, push; Cloud-Sandbox
    records the commit, `units.toml` names 0.0.12, `REMINDERS.md` gains the
    first-boot finding.
-6. SC-002, as the operator decides below.
+6. **On AWS**, each step on the operator's word: a head node of this
+   spec's own at 0.0.12 (`docs/LIVE-PROOF.md` stages A and B), box B2's
+   `failed=0` and its count of retries (SC-002), then stage E, the node
+   removed and the network checked unchanged.
 
 ## Complexity Tracking
 
@@ -147,15 +151,22 @@ None. No principle is broken.
 
 ## For the operator
 
-- **YOUR DECISION, before `/speckit-tasks`: what SC-002 waits for.** SC-002
-  is "the next head node booted with this change ends its first boot
-  `failed=0`". This spec needs no head node of its own: the container case
-  proves the retry (SC-001), and the account's scan cannot be timed, so a
-  node may never show one. **Default:** as spec 009 did, the spec is
-  complete when it is merged and released as 0.0.12, and SC-002 is checked
-  on the next head node any spec boots, recorded in this spec's outcome
-  then. The other choice is to boot a head node for it (about half an hour
-  of a node, and an AWS session), and call it complete only after.
+- **Decided 2026-11-29: SC-002 has a head node of this spec's own** (the
+  spec's Clarifications). After the release 0.0.12, a head node is booted
+  at it by `docs/LIVE-PROOF.md`'s stages A and B, in a Cloud-Sandbox working
+  copy of `csis-sandbox-terraform`'s `proof/` with a prefix of its own; box B2
+  checks `failed=0` and counts the retries; stage E removes it, the network
+  checked unchanged. About half an hour of a node. Each AWS step waits for
+  the operator's word and a fresh session. The node may show no retry (the
+  scan cannot be timed); `failed=0` meets SC-002, and the container case is
+  what proves the retry itself. The spec is complete only after the node is
+  removed.
+- **One node, once, at the end.** All the iterating is local: `just test`
+  (about a minute) and `just full-test` (the container, about an hour and a
+  half), where the retry itself is proved. The node is booted only after
+  those pass, the branch is merged and 0.0.12 is tagged, because a first
+  boot clones a tag. A node is booted again only if its first boot fails:
+  then the fix is made and tagged, and the node replaced, as box B2 says.
 - **The EFA installer is included** (R1): it installs with dnf inside, so
   FR-001 covers it. If its output does not carry dnf's message, its retry
   never fires, and it fails as it does today; nothing gets worse.

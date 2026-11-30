@@ -17,6 +17,17 @@ and a genuine failure (a package that does not exist, a repository that is
 down) still fails, within a bounded time; the container test or a unit test
 shows a retry happening. Not in scope: changing the account's associations."
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: What does SC-002 wait for: the next head node any spec boots, or a head
+  node of this spec's own? → A: a head node of this spec's own (the
+  operator: "Boot a head node just for this spec"). It is booted at the
+  release that carries the change (0.0.12), by `docs/LIVE-PROOF.md`'s stages A
+  and B, its first boot checked by box B2, and removed by stage E; the spec
+  is complete only after it, each AWS step on the operator's word.
+
 ## What happened
 
 On 2026-11-27 the first boot of Cloud-Sandbox's spec 004 head node
