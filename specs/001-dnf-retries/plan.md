@@ -134,7 +134,7 @@ beside `converge.sh`, which copies them in, as its other cases do.
 2. **The settings**, then **the sixteen tasks**, each with its `# New:` line;
    `just test`.
 3. **The documents**: `group_vars/all.yml`'s account, `DEPLOYMENT.md`,
-   `docs/LIVE-PROOF.md` box B2 and its form test, `README.md`; `just test`.
+   `docs/LIVE-PROOF.md` box B2 and its form test; `just test`.
 4. `just full-test`: the three container cases and principle II's proofs.
 5. On the operator's word: merge, version 0.0.12, tag, push; Cloud-Sandbox
    records the commit, `units.toml` names 0.0.12, `REMINDERS.md` gains the
