@@ -1,0 +1,5 @@
+{
+  "failed": true,
+  "changed": false,
+  "msg": "Failed to validate GPG signature for nginx-1.26.3-1.el10.x86_64: Public key for nginx-1.26.3-1.el10.x86_64.rpm is not installed"
+}

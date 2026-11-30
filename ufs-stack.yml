@@ -335,12 +335,17 @@
 
     # Replaces funcs-setup-instance.sh L309-L314
     # With Perl whole besides (ufs_stack_system_packages); as root.
+    # New: retried when another dnf takes its downloads (sandbox_dnf_*, spec 001)
     - name: Install the packages spack-stack's build needs
       ansible.builtin.dnf:
         name: "{{ ufs_stack_system_packages }}"
         state: present
       become: true
       become_user: root
+      register: ufs_stack_system_packages_install
+      retries: "{{ sandbox_dnf_retries }}"
+      delay: "{{ sandbox_dnf_delay }}"
+      until: ufs_stack_system_packages_install is succeeded or not (ufs_stack_system_packages_install | to_json is search(sandbox_dnf_retry_on))
 
     # Replaces funcs-setup-instance.sh L348 L351-L352
     # The directory is named by the version, so a different version is a new

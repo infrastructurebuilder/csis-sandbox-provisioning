@@ -1,0 +1,5 @@
+{
+  "failed": true,
+  "changed": false,
+  "msg": "dnf lockfile is held by another process"
+}

@@ -86,7 +86,19 @@ script print is also in:
 ```
 
 A failure in `site.yml` stops the script before it makes an image, and
-`setup.log` says so.
+`setup.log` says so: Ansible prints `fatal: [localhost]: FAILED!` and the
+step's message, and the recap shows `failed=1`.
+
+A line `FAILED - RETRYING: [localhost]: <task> (N retries left).` is not a
+failure. Every task that installs packages with dnf tries again when another
+dnf on the node interfered with it, for example an AWS account's own patch
+scan, which runs `dnf clean all` as soon as the node's Session Manager agent
+registers and can take away packages a task has just downloaded. Such a task
+is tried up to four more times, thirty seconds apart, and any other failure
+(a package no repository has, a repository that is down) stops it at once.
+The recap's `failed=0` is what says the installation succeeded. The settings
+are `sandbox_dnf_retries`, `sandbox_dnf_delay` and `sandbox_dnf_retry_on`, in
+`group_vars/all.yml`.
 
 ## The image for the compute nodes
 

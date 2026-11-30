@@ -1,11 +1,12 @@
 # Proving the playbooks on a real head node
 
-*Version 4, 2026-11-26. Version 2 was written for Cloud-Sandbox's spec 001 and
+*Version 5, 2026-11-30. Version 2 was written for Cloud-Sandbox's spec 001 and
 run once on 2026-11-23; version 3 carries what that run found into the boxes
 it changed (those marked `v3`), and the run's findings are in spec 001's
 outcome. Version 4 (spec 009) has box B3 install the playbooks' collections
-before it applies them again (`v4`). Stop at any result the page does not
-predict.*
+before it applies them again (`v4`). Version 5 (this repository's spec 001)
+has box B2 tell a package task's retry from a failure, and count the retries
+(`v5`). Stop at any result the page does not predict.*
 
 The container test proves the playbooks on AlmaLinux 10. It cannot prove the
 two kernel drivers, the Intel compilers, the Spack build, the tuning profile,
@@ -208,13 +209,24 @@ seconds, and the node then waits, idle, for as long as no one looks.
 ### B2. The first boot's result (the head node)
 
 ```sh
-# B2 -- box 1 of 2 -- v3
+# B2 -- box 1 of 2 -- v5
 sudo grep -A3 'PLAY RECAP' /root/setup.log | tail -4
-sudo grep -E 'FAILED|left for LIVE-PROOF' /root/setup.log
+sudo grep -E 'FAILED!|left for LIVE-PROOF' /root/setup.log
+sudo grep -c 'FAILED - RETRYING' /root/setup.log
 ```
 
-The recap must show `failed=0`, and the last line must be the one saying the
-node image is left for stage C. A `FAILED` line names the step that stopped.
+The recap must show `failed=0`, and the second command's last line must be
+the one saying the node image is left for stage C. A `FAILED!` line (Ansible
+prints `fatal: [localhost]: FAILED!`) names the step that stopped.
+
+The last command counts the retries: a package task that another dnf on the
+node interfered with (the account's patch scan, which runs when the node's
+Session Manager agent registers) prints `FAILED - RETRYING: [localhost]:
+<task> (N retries left).` and tries again (`csis-sandbox-provisioning`'s spec
+001, from its 0.0.12). A retry that went on is not a failure: `failed=0` says
+the boot succeeded. `0` is the common case, since the scan does not always
+overlap a package task; any other count is worth recording, with
+`sudo grep 'FAILED - RETRYING' /root/setup.log` to see which tasks.
 
 **If it stopped**, the fix is made, merged and tagged in the unit it concerns,
 `provisioning_version` (or `cloudflow_version`) in `proof.tfvars` set to the

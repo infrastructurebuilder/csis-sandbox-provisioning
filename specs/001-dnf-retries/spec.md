@@ -1,13 +1,13 @@
 # Feature Specification: A package install that loses its downloads to another dnf tries again
 
-**Feature Branch**: none yet
+**Feature Branch**: `feature/dnf-retries`
 
 **Created**: 2026-11-27, on the operator's instruction of that day, after the
 first boot of Cloud-Sandbox's spec 004 head node failed: "Replace node, same
 0.0.6 and write a spec for adding retries to base_system's dnf tasks in
 csis-sandbox-provisioning."
 
-**Status**: Draft
+**Status**: Planned, tasks ready, 2026-11-29 ([plan](plan.md), [tasks](tasks.md)).
 
 **Input**: User description: "base_system's dnf tasks retry when another dnf on
 the node takes their cache away. Found 2026-11-27 on Cloud-Sandbox spec 004's
@@ -16,6 +16,17 @@ boot … retry a bounded number of times with a delay on a failure of this kind,
 and a genuine failure (a package that does not exist, a repository that is
 down) still fails, within a bounded time; the container test or a unit test
 shows a retry happening. Not in scope: changing the account's associations."
+
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: What does SC-002 wait for: the next head node any spec boots, or a head
+  node of this spec's own? → A: a head node of this spec's own (the
+  operator: "Boot a head node just for this spec"). It is booted at the
+  release that carries the change (0.0.12), by `docs/LIVE-PROOF.md`'s stages A
+  and B, its first boot checked by box B2, and removed by stage E; the spec
+  is complete only after it, each AWS step on the operator's word.
 
 ## What happened
 
@@ -69,8 +80,10 @@ task try again and succeed, reporting the attempts.
    task tries again after a pause, succeeds, and the play goes on; the output
    shows that it took more than one attempt.
 2. **Given** a package task whose first attempt fails because dnf's lock is
-   held by another dnf, **When** the play runs, **Then** the task waits and
-   tries again in the same way.
+   held by another dnf, **When** the play runs, **Then** the task waits until
+   the other dnf has finished and succeeds on its first attempt (dnf 4 waits
+   for the lock itself, research R3); if the dnf module instead reports the
+   lock held, the task is retried as in scenario 1.
 3. **Given** a run in which nothing interferes, **When** the play runs twice,
    **Then** each task succeeds on its first attempt, and the second run
    changes nothing, as now (constitution, principle II).
@@ -179,9 +192,11 @@ playbooks and fails on any that does not retry in the agreed way.
 ### Key Entities
 
 - **A package task**: a task of a role that installs, updates or removes
-  packages through dnf (today: `base_system` seven, `intel_oneapi` two,
-  `jupyterhub` one, `efa_driver` two, `fsx_lustre_client` one; the plan
-  confirms the list).
+  packages through dnf (sixteen, listed in
+  [research R1](research.md#r1-which-tasks-install-update-or-remove-packages-through-dnf):
+  fourteen dnf tasks in `base_system`, `intel_oneapi`, `jupyterhub`,
+  `efa_driver`, `fsx_lustre_client` and `ufs-stack.yml`, and the two steps
+  that run AWS's EFA installer).
 - **The retry settings**: the number of attempts and the pause between them,
   shared by every package task.
 
@@ -209,5 +224,7 @@ playbooks and fails on any that does not retry in the agreed way.
   (about 40 seconds), with margin.
 - `csis-sandbox-provisioning` owns its copied files (Cloud-Sandbox's
   `exportit/sandbox-provisioning.map` says `owned`), so the roles change here.
-- A release with the change (0.0.7 or later) is cut on the operator's word;
-  Cloud-Sandbox's spec 004 continues on 0.0.6 and does not wait for it.
+- The change goes out as `csis-sandbox-provisioning` 0.0.12, on the
+  operator's word, named in Cloud-Sandbox's `units.toml`. SC-002 is proved on
+  a head node of this spec's own, booted at 0.0.12 (Clarifications,
+  2026-11-29).

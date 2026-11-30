@@ -1,0 +1,37 @@
+---
+# The container test's play for spec 001's case "a package task that loses
+# its downloads" (tests/container/converge.sh). Its one package task has the
+# retry exactly as every package task of the roles has it
+# (tests/test_dnf_retries.py holds them to the same form), and reads the same
+# three settings, from group_vars/all.yml. The case runs it with the test's
+# dnf plugin armed (a retry must happen), with dnf's lock held (dnf must wait),
+# and with a package that does not exist (it must fail at once).
+#
+#   ansible-playbook tests/container/dnf-retry.yml -e dnf_retry_package=<name>
+
+- name: Install one package, as the roles' package tasks do
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: false
+
+  # The playbook-adjacent group_vars/ does not load for a play two
+  # directories down, so the settings are read from the file itself.
+  vars_files:
+    - ../../group_vars/all.yml
+
+  tasks:
+    # New: the test of spec 001.
+    - name: Install the test's package
+      ansible.builtin.dnf:
+        name: "{{ dnf_retry_package }}"
+        state: present
+      register: dnf_retry_result
+      retries: "{{ sandbox_dnf_retries }}"
+      delay: "{{ sandbox_dnf_delay }}"
+      until: dnf_retry_result is succeeded or not (dnf_retry_result | to_json is search(sandbox_dnf_retry_on))
+
+    # New: the attempts it took, for the case to read.
+    - name: Say how many attempts it took
+      ansible.builtin.debug:
+        msg: "attempts={{ dnf_retry_result.attempts | default(1) }}"

@@ -51,8 +51,9 @@ def test_every_box_is_numbered_and_versioned_within_its_step() -> None:
         assert numbers == list(range(1, len(numbers) + 1)), (step, numbers)
         assert {int(match["m"]) for match in parsed if match} == {len(numbers)}, step
         # Version 2 as written; version 3 where the first run (2026-11-23) changed a
-        # box; version 4 where spec 009 changed one.
-        assert {match["v"] for match in parsed if match} <= {"2", "3", "4"}, step
+        # box; version 4 where spec 009 changed one; version 5 where
+        # csis-sandbox-provisioning's spec 001 did.
+        assert {match["v"] for match in parsed if match} <= {"2", "3", "4", "5"}, step
 
 
 def test_every_decision_states_its_default() -> None:
@@ -142,3 +143,14 @@ def test_the_pages_version_is_its_newest_boxes() -> None:
     first_lines = re.findall(r"^# [A-E]\d -- box \d+ of \d+ -- v(\d+)$", PAGE.read_text(), re.MULTILINE)
     versions = {int(v) for v in first_lines}
     assert f"*Version {max(versions)}," in PAGE.read_text()
+
+
+def test_the_first_boots_result_tells_a_retry_from_a_failure() -> None:
+    # csis-sandbox-provisioning's spec 001: a package task that another dnf
+    # interfered with prints "FAILED - RETRYING" and goes on. Box B2 greps for
+    # a failure ("FAILED!", as in "fatal: [localhost]: FAILED!"), not for any
+    # "FAILED", and counts the retries apart.
+    body = box("B2", 1)
+    assert "'FAILED!|left for LIVE-PROOF'" in body
+    assert "grep -c 'FAILED - RETRYING'" in body
+    assert "'FAILED|left for LIVE-PROOF'" not in body
