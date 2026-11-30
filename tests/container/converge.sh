@@ -385,7 +385,7 @@ case " $plays " in
         for run in $(seq 1 10); do
             remove_package
             in_container bash -c "echo armed > $marker"
-            if ! dnf_retry --extra-vars "{\"dnf_retry_package\": \"$retry_package\", \"sandbox_dnf_delay\": 5, \"sandbox_dnf_retries\": 0}" \
+            if ! dnf_retry --extra-vars "{\"dnf_retry_package\": \"$retry_package\", \"sandbox_dnf_delay\": 5}" \
                 >"$logs/dnf-retry.$run.log" 2>&1; then
                 tail -30 "$logs/dnf-retry.$run.log"
                 echo "FAILED: run $run of the package task did not succeed; full log in $logs/dnf-retry.$run.log"
