@@ -104,7 +104,8 @@ its root.
 
 ### Implementation
 
-- [ ] T013 [US2] If the pattern needs widening for T008's recorded text, widen `sandbox_dnf_retry_on` in `group_vars/all.yml` only as far as that text, keeping every real failure unmatched; then run `just test` and `just full-test` once for US1 and US2: T007's case passes (10 of 10 at `attempts=2`; the lock waited out at `attempts=1`), T012's missing package fails at once, and the container's second apply of `site.yml` and its check mode report `changed=0` (FR-004, principle II); record the counts, the case's output and the missing package's seconds; commit
+- [X] T013 [US2] If the pattern needs widening for T008's recorded text, widen `sandbox_dnf_retry_on` in `group_vars/all.yml` only as far as that text, keeping every real failure unmatched; then run `just test` and `just full-test` once for US1 and US2: T007's case passes (10 of 10 at `attempts=2`; the lock waited out at `attempts=1`), T012's missing package fails at once, and the container's second apply of `site.yml` and its check mode report `changed=0` (FR-004, principle II); record the counts, the case's output and the missing package's seconds; commit
+  - Done 2026-11-30: no widening needed (T008's text is the node's form). The unit's `just full-test` passed once for US1 and US2: "the downloads taken away: 10 runs of 10 succeeded on attempt 2" (SC-001); "the lock held by another process: waited 23s, then succeeded on attempt 1"; "a package that does not exist: failed on its first attempt, naming it, in 2s" (SC-003); the second apply `changed=0` (site, users, jupyterhub) and check mode `changed=0` (FR-004); every other case as before (spec 002's pushes, spec 009's keys, spec 004's stack). `PASSED`.
 
 **Checkpoint**: retries are for another dnf's interference only.
 
@@ -152,8 +153,10 @@ its root.
   - Done 2026-11-29: Cloud-Sandbox `exportit/REMINDERS.md`, on its `feature/dnf-retries` (`261ec8f`): the first boot's own dnf install (`csis-sandbox-terraform`'s), and a second finding of this spec, the rpm-transaction window T005 found.
 - [X] T025 Grep the repository (outside `specs/`, `.venv/`, `.collections/`, `legacy/`) for `ansible.builtin.dnf`, `dnf:` as a module, and `efa_installer.sh`, and record that every match is one of research R1's sixteen tasks, a test's (`tests/container/dnf-retry.yml`), or a comment
   - Done 2026-11-30: outside `specs/`, `.venv/`, `.collections/`, `legacy/`, the matches are exactly research R1's sixteen (fourteen `ansible.builtin.dnf`, two `efa_installer.sh`) and the test's play `tests/container/dnf-retry.yml`.
-- [ ] T026 Run `just test` and record it; the full test of the finished branch is T029's root `just full-test`, which runs this unit's
-- [ ] T027 Walk [quickstart.md](quickstart.md) steps 1 to 3, each step's evidence recorded (step 1: T020's deliberate failure; step 2: T013, the full test again at T029; step 3: the records of T004, T009, T015 to T019, T021, T022); step 4 is T036 to T038
+- [X] T026 Run `just test` and record it; the full test of the finished branch is T029's root `just full-test`, which runs this unit's
+  - Done 2026-11-30: `just test` 561 passed. The full test of the finished branch is T029's.
+- [X] T027 Walk [quickstart.md](quickstart.md) steps 1 to 3, each step's evidence recorded (step 1: T020's deliberate failure; step 2: T013, the full test again at T029; step 3: the records of T004, T009, T015 to T019, T021, T022); step 4 is T036 to T038
+  - Done 2026-11-30, `quickstart.md` walked: step 1, `just test` passed, and the structure test failed naming the task whose `until:` was removed (T020); step 2, `just full-test` with the case's three results (T013), again at T029; step 3, the records read: `group_vars/all.yml`'s section (T004), the `# New:` lines (T009, T015 to T019), `DEPLOYMENT.md` (T021) and box B2 (T022), each saying what is retried, why and how a retry looks. Step 4 is T036 to T038.
 - [ ] T028 Run `/speckit-converge` on `specs/001-dnf-retries/`; record that it appended nothing, or carry out what it appended (done condition 2)
 
 ---
