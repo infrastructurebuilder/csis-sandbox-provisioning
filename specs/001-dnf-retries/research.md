@@ -191,13 +191,23 @@ as the node's did, and the task's second attempt succeeds:
 
 - A plugin file in dnf 4's plugin directory, with its `.conf` enabled,
   copied into the container by `tests/container/converge.sh` for this case
-  and removed after it. Its `pre_transaction` hook, which dnf runs after the
-  packages are downloaded and before the transaction reads them, deletes the
-  downloaded packages from `/var/cache/dnf/` the first time it runs (it
-  leaves a marker file) and does nothing after.
+  and turned off after it. When the case has armed it (its marker file holds
+  `armed`), it wraps the dnf Base's `download_packages` as dnf constructs it:
+  the packages are downloaded as usual, and then their files under
+  `/var/cache/dnf/` are deleted, before dnf opens them again for the
+  signature check. That is where the node's `FileNotFoundError` came from
+  (`_sig_check_pkg`, `dnf/rpm/miscutils.py`'s `checkSig`), and where the
+  plugin's comes from. It writes what it deleted into the marker, which
+  disarms it; unarmed, it changes nothing.
+- *As planned, and changed at implementation (T005):* a `pre_transaction`
+  hook. dnf runs it after it has read the packages' headers, so a deletion
+  there fails in rpm's own callback (`TypeError: 'NoneType' object cannot be
+  interpreted as an integer`, `python callback ??? failed`), which names no
+  file and is not the node's failure. That later window is not retried; it is
+  a reminder in Cloud-Sandbox's `REMINDERS.md`.
 - The dnf module loads plugins (`base.init_plugins`, `modules/dnf.py` L648)
   and calls `download_packages` and then `do_transaction`
-  (L1217, L1249), so the hook runs inside the module, as the account's
+  (L1217, L1249), so the wrapped download runs inside the module, as the account's
   `dnf clean all` did on the node.
 - A play of the test's own installs one small package that is not yet
   installed, with the retry keywords as the roles have them (the structure

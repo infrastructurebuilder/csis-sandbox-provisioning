@@ -32,8 +32,8 @@ tests and for the container's dnf plugin; Bash for the container test
 
 **Primary Dependencies**: ansible-core's `ansible.builtin.dnf` module and its
 task keywords `retries`, `delay`, `until`; dnf 4 (`python3-dnf`) on RHEL 10
-and AlmaLinux 10, and its plugin interface (`dnf.Plugin.pre_transaction`)
-for the container case
+and AlmaLinux 10, and its plugin interface (a `dnf.Plugin` that wraps the
+Base's `download_packages`, research R5) for the container case
 
 **Storage**: none
 

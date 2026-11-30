@@ -157,7 +157,8 @@ its root.
   - Done 2026-11-30: `just test` 561 passed. The full test of the finished branch is T029's.
 - [X] T027 Walk [quickstart.md](quickstart.md) steps 1 to 3, each step's evidence recorded (step 1: T020's deliberate failure; step 2: T013, the full test again at T029; step 3: the records of T004, T009, T015 to T019, T021, T022); step 4 is T036 to T038
   - Done 2026-11-30, `quickstart.md` walked: step 1, `just test` passed, and the structure test failed naming the task whose `until:` was removed (T020); step 2, `just full-test` with the case's three results (T013), again at T029; step 3, the records read: `group_vars/all.yml`'s section (T004), the `# New:` lines (T009, T015 to T019), `DEPLOYMENT.md` (T021) and box B2 (T022), each saying what is retried, why and how a retry looks. Step 4 is T036 to T038.
-- [ ] T028 Run `/speckit-converge` on `specs/001-dnf-retries/`; record that it appended nothing, or carry out what it appended (done condition 2)
+- [X] T028 Run `/speckit-converge` on `specs/001-dnf-retries/`; record that it appended nothing, or carry out what it appended (done condition 2)
+  - Done 2026-11-30: `/speckit-converge` found FR-001 to FR-008, SC-001, SC-003, SC-004, the three stories and the plan's files met (SC-002 waits for T033 to T037), and appended Phase 8, T043: research R5 and the plan still described the `pre_transaction` plugin that T005 replaced. Carried out.
 
 ---
 
@@ -227,3 +228,8 @@ T019 ufs-stack.yml
   of them reaches a head node.
 - No task touches the account's State Manager associations (FR-008).
 - No secret, account number or user list goes in a file of this spec.
+
+## Phase 8: Convergence
+
+- [X] T043 In `specs/001-dnf-retries/research.md` R5 and `specs/001-dnf-retries/plan.md`'s Technical Context, describe the container's plugin as built: it wraps the dnf Base's `download_packages` when armed (its marker holds `armed`) and deletes the downloads right after they are fetched, before the signature check reads them, giving the node's `FileNotFoundError`; not a `pre_transaction` hook, which fails in rpm's callback instead (T005's finding) per plan: Technical Context and research R5 (contradicts)
+  - Done 2026-11-30: research R5 describes the plugin as built (the wrapped `download_packages`, armed by its marker, the node's `FileNotFoundError` from the signature check) and keeps the `pre_transaction` attempt as what was planned and why it changed; the plan's Technical Context names the wrapper. `just test` passed.
