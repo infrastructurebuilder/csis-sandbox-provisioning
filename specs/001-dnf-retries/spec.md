@@ -1,6 +1,6 @@
 # Feature Specification: A package install that loses its downloads to another dnf tries again
 
-**Feature Branch**: none yet
+**Feature Branch**: `feature/dnf-retries`
 
 **Created**: 2026-11-27, on the operator's instruction of that day, after the
 first boot of Cloud-Sandbox's spec 004 head node failed: "Replace node, same

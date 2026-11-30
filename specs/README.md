@@ -16,7 +16,7 @@ check** is the date of that run, or `never`.
 
 | # | Spec | Converged | Serves | Ends in | State | Needs first | Branch | Tasks | Released in | Last converge check |
 | ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
-| 1 | [001 A package install that loses its downloads to another dnf tries again](001-dnf-retries/spec.md) | ❌ | the operator who boots a head node; a site whose account runs its own patch scans | a test in which a package task's downloads are taken away during its first attempt succeeding on a later one, 10 runs out of 10; a missing package failing within 3 minutes; the next head node's first boot ending `failed=0` | drafted, 2026-11-27 ([spec](001-dnf-retries/spec.md)) | nothing | none yet | | | never |
+| 1 | [001 A package install that loses its downloads to another dnf tries again](001-dnf-retries/spec.md) | ❌ | the operator who boots a head node; a site whose account runs its own patch scans | a test in which a package task's downloads are taken away during its first attempt succeeding on a later one, 10 runs out of 10; a missing package failing within 3 minutes; the next head node's first boot ending `failed=0` | planned, 2026-11-29 ([plan](001-dnf-retries/plan.md)) | nothing | `feature/dnf-retries` | | | never |
 
 Before Spec Kit, this repository's work was planned in Cloud-Sandbox: its
 stages, then its specs 001, 002, 004 and 009, which made the releases 0.0.1 to
