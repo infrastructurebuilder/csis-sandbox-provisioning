@@ -103,13 +103,20 @@ sudo -E ansible-playbook -i inventories/local/hosts.yml ufs-stack.yml --check
 ```
 
 Before the first apply there is nothing cloned to preview against: the
-preview says what the first apply would do and stops. On a built node it
-reports changes it would not make (`changed=2` after two applies that changed
-nothing): the collection's `spack_env` previews from a copy of the
+preview says what the first apply would do and stops.
+
+On a built node, with the collection before 0.0.5, the preview reported
+changes it would not make (`changed=2` after two applies that changed
+nothing): the collection's `spack_env` previewed from a copy of the
 environment, and spack-stack's install tree is `$env/install`, which in the
-copy holds nothing, so the whole environment looks uninstalled. The real
-apply is right; only the preview is wrong. The collection's spec 014
-(`ansible-collection-csis-spack`, FR-007) is to fix it.
+copy held nothing, so the whole environment looked uninstalled. The real
+apply was right; only the preview was wrong. The collection's 0.0.5 fixed it
+(its spec 014, FR-007: the copy is given the real store root), and
+`requirements.yml` asks for 0.0.5 or later. The fix has not yet been seen on
+a head node: on the next one, `--check` after a second apply should report
+`changed=0`, and if it does not, that is a finding. A checkout made before the floor
+was raised needs its collections installed again (`ansible-galaxy collection
+install -r requirements.yml`) to take it.
 
 ## What it replaces
 

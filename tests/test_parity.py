@@ -526,9 +526,13 @@ def test_the_defaults_install_from_the_rhel10_cache(values: dict) -> None:
 
 def test_the_collection_is_at_least_the_one_that_answers_spacks_confirmation() -> None:
     # Spec 009: 0.0.3 is the first release whose from_mirrors answers Spack's
-    # "Trust key? [y/N]". The range alone (>=0.0.1) leaves an installed 0.0.2
-    # in place, so the floor is 0.0.3; amazon.aws stays as it was.
+    # "Trust key? [y/N]". 0.0.5 is the first whose spack_env finds a module
+    # root written with $env (spack-stack's, ufs-stack.yml) and previews an
+    # install tree in $env (the collection's spec 014). A range's floor alone
+    # moves an installed older release, so the floor is 0.0.5; amazon.aws
+    # stays as it was.
     text = (UNIT / "requirements.yml").read_text()
     wanted = {entry["name"]: entry["version"] for entry in yaml.safe_load(text)["collections"]}
-    assert wanted == {"infrastructurebuilder.csis_spack": ">=0.0.3,<0.1.0", "amazon.aws": ">=9.0.0,<10.0.0"}
-    assert "0.0.3" in text.split("collections:")[0], "the comment says why the floor is 0.0.3"
+    assert wanted == {"infrastructurebuilder.csis_spack": ">=0.0.5,<0.1.0", "amazon.aws": ">=9.0.0,<10.0.0"}
+    comment = text.split("collections:")[0]
+    assert "0.0.3" in comment and "0.0.5" in comment, "the comment says why the floor is 0.0.5"

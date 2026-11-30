@@ -269,8 +269,9 @@
     # spack_env's own refresh is not used: setup-meta-modules rewrites the
     # Tcl module files Spack has made, so a refresh "when needed" would find
     # them changed on every run, regenerate them, and so delete the
-    # meta-modules (spec 004's T020). And the collection's spack_env (0.0.3)
-    # does not expand $env in a module root.
+    # meta-modules (spec 004's T020). (The collection's spack_env before 0.0.5
+    # also did not expand $env in a module root; its spec 014 fixed that, and
+    # the first reason stands.)
     ufs_stack_after_install:
       # Replaces funcs-setup-instance.sh L433 L435 L439-L440
       - kind: environment
