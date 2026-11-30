@@ -7,7 +7,7 @@ first boot of Cloud-Sandbox's spec 004 head node failed: "Replace node, same
 0.0.6 and write a spec for adding retries to base_system's dnf tasks in
 csis-sandbox-provisioning."
 
-**Status**: Planned, tasks ready, 2026-11-29 ([plan](plan.md), [tasks](tasks.md)).
+**Status**: **Complete**, 2026-11-30: released as `csis-sandbox-provisioning` 0.0.12, proved on a head node of its own and the node removed; converged. Outcome below.
 
 **Input**: User description: "base_system's dnf tasks retry when another dnf on
 the node takes their cache away. Found 2026-11-27 on Cloud-Sandbox spec 004's
@@ -228,3 +228,38 @@ playbooks and fails on any that does not retry in the agreed way.
   operator's word, named in Cloud-Sandbox's `units.toml`. SC-002 is proved on
   a head node of this spec's own, booted at 0.0.12 (Clarifications,
   2026-11-29).
+
+## Outcome
+
+Built and tested on 2026-11-29 and 30; released as
+`csis-sandbox-provisioning` 0.0.12; proved on a head node of its own on
+2026-11-30 and the node removed. The tasks' records hold each step's evidence.
+
+| Check | Result |
+| --- | --- |
+| The package tasks (FR-001, SC-004) | sixteen: fourteen `ansible.builtin.dnf` tasks in five roles and `ufs-stack.yml`, and the EFA installer's two steps; `just test` fails on any that lacks the retry, and named the one whose `until:` was removed |
+| A task that loses its downloads (SC-001) | in the container, 10 runs of 10 succeeded on attempt 2, the first attempt failing as the node's did (`FileNotFoundError` for the deleted `/var/cache/dnf/…rpm`, in dnf's signature check) |
+| dnf's lock held by another process | dnf waited it out (22 to 23 seconds), then the task succeeded on attempt 1 |
+| A package that does not exist (SC-003) | failed on its first attempt, naming it, in 2 seconds |
+| A run with no interference (FR-004) | the container's second apply and check mode changed nothing |
+| The head node at 0.0.12 (SC-002) | first boot 23 minutes, `failed=0`, no retry; the account's patch scan ran its `dnf clean all` 11 seconds into the plays, before any package task had downloaded anything, so none needed one |
+| Removal | the node's 23 resources destroyed; nothing left with its tag; the network as it was |
+
+**Findings**, each recorded:
+
+1. **Deleting the downloads at dnf's `pre_transaction` hook does not
+   reproduce the node's failure**: dnf has read the headers by then, and rpm's
+   own callback fails instead, with a message that names no file. The
+   container's plugin deletes them right after the download, which does. The
+   later window (a package removed while rpm installs) is not retried; a
+   reminder in Cloud-Sandbox's `REMINDERS.md`.
+2. **A held lock makes a task wait, not fail**: ansible-core 2.16's dnf
+   module never uses its `lock_timeout`, and dnf 4 waits for the other
+   process itself.
+3. **The first boot's own `dnf install git ansible-core`** (in
+   `csis-sandbox-terraform`'s first-boot script) is not retried; on the proof
+   node it ran 14 seconds before the scan's first `dnf clean all`. A reminder
+   in Cloud-Sandbox's `REMINDERS.md`.
+4. **`docs/LIVE-PROOF.md`'s box B2 counted a retry as a failure**: it grepped
+   for `FAILED`. It now greps for `FAILED!` and counts `FAILED - RETRYING`
+   apart (version 5).
